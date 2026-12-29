@@ -1,0 +1,9 @@
+[package]
+name = "color-laser-setup"
+version = "0.1.0"
+edition = "2021"
+description = "Apple Silicon Dell c1765nfw print settings utility"
+
+[dependencies]
+eframe = "0.29"
+image = "0.25"

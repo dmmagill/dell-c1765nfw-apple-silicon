@@ -1,0 +1,23 @@
+#!/bin/zsh
+# pkgbuild runs this as root.  Ask the console user after the package has
+# finished; logging out is always their choice, never an automatic action.
+set -u
+
+CONSOLE_USER="$(/usr/bin/stat -f '%Su' /dev/console 2>/dev/null || true)"
+if [[ -z "$CONSOLE_USER" || "$CONSOLE_USER" == "root" || "$CONSOLE_USER" == "loginwindow" ]]; then
+    exit 0
+fi
+
+USER_ID="$(/usr/bin/id -u "$CONSOLE_USER" 2>/dev/null || true)"
+[[ -n "$USER_ID" ]] || exit 0
+
+# Make the freshly installed PPDs and CUPS filters visible before the person
+# returns to Printers & Scanners.  A restart is not required for this reload.
+/usr/bin/killall -HUP cupsd >/dev/null 2>&1 || true
+
+PROMPT='display dialog "Dell C1765 scanner, printer, and fax profiles were installed. Log out now so macOS reloads the driver resources?" buttons {"Later", "Log Out Now"} default button "Later" with icon note'
+if /bin/launchctl asuser "$USER_ID" /usr/bin/sudo -u "$CONSOLE_USER" /usr/bin/osascript -e "$PROMPT" >/dev/null 2>&1; then
+    /bin/launchctl asuser "$USER_ID" /usr/bin/sudo -u "$CONSOLE_USER" /usr/bin/osascript -e 'tell application "System Events" to log out' >/dev/null 2>&1 || true
+fi
+
+exit 0

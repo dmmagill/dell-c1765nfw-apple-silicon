@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "values": [
+    {"name":"default paper","group":"defaults","value":"A4","source":"C1765nfw PPD DefaultPageSize"},
+    {"name":"default resolution","group":"defaults","value":600,"unit":"dpi","source":"C1765nfw PPD DefaultDrvResolution; _Setup 0x100004a00"},
+    {"name":"default color model","group":"defaults","value":"RGB","source":"C1765nfw PPD DefaultColorModel"},
+    {"name":"printer PPDs","group":"profiles","value":"C1765nf and C1765nfw Color MFP","source":"/Library/Printers/PPDs/Contents/Resources"},
+    {"name":"fax PPDs","group":"profiles","value":"C1765nf and C1765nfw Color MFP Fax","source":"/Library/Printers/PPDs/Contents/Resources"},
+    {"name":"fax default resolution","group":"defaults","value":"203x98","unit":"dpi","source":"C1765nf/nfw Fax PPD DefaultResolution"},
+    {"name":"fax resolution choices","group":"profiles","value":"203x98, 203x196, 203x392, 406x392 dpi","source":"C1765nf/nfw Fax PPD Resolution"},
+    {"name":"media source","group":"protocol","value":0,"source":"_Setup 0x100004a00"},
+    {"name":"normal bits per pixel","group":"protocol","value":2,"unit":"bits","source":"_Setup 0x100004a00"},
+    {"name":"SWIFT bits per pixel","group":"protocol","value":1,"unit":"bits","source":"_Setup 0x100004a00"},
+    {"name":"grayscale color-space field","group":"protocol","value":8,"source":"_Setup 0x100004a00"},
+    {"name":"duplex excluded media","group":"constraints","value":"Label, Envelope, Plain-side2, PlainThick-side2, Covers-side2, Coated-side2, Recycled-side2","source":"C1765nfw PPD UIConstraints"}
+  ]
+}

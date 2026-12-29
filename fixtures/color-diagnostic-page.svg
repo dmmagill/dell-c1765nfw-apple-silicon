@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Offline print-diagnostic artwork.  It is not used by the production filter. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="595" height="842" viewBox="0 0 595 842">
+  <rect width="595" height="842" fill="white"/>
+  <style>
+    .title { font-family: Verdana; font-size: 17px; font-weight: bold; fill: #111; }
+    .label { font-family: Verdana; font-size: 10px; font-weight: bold; fill: #111; }
+    .small { font-family: Verdana; font-size: 7px; fill: #111; }
+    .white { fill: white; }
+    .rule { stroke: #111; stroke-width: .6; fill: none; }
+  </style>
+  <text class="title" x="36" y="36">Dell C1765nfw color diagnostic — offline review</text>
+  <text class="small" x="36" y="51">CMYK primaries, neutral grays, mixed RGB patches, and fine-line/text detail</text>
+
+  <text class="label" x="36" y="79">CMYK patches</text>
+  <g class="rule"><rect x="36" y="88" width="120" height="86"/><rect x="167" y="88" width="120" height="86"/><rect x="298" y="88" width="120" height="86"/><rect x="429" y="88" width="120" height="86"/></g>
+  <rect x="37" y="89" width="118" height="84" fill="#00cfe8"/><rect x="168" y="89" width="118" height="84" fill="#e600b8"/><rect x="299" y="89" width="118" height="84" fill="#fff000"/><rect x="430" y="89" width="118" height="84" fill="#000000"/>
+  <text class="label" x="43" y="109">Cyan</text><text class="label" x="174" y="109">Magenta</text><text class="label" x="305" y="109">Yellow</text><text class="label white" x="436" y="109">Black</text>
+
+  <text class="label" x="36" y="207">Neutral gray patches</text>
+  <g class="rule"><rect x="36" y="216" width="81" height="64"/><rect x="123" y="216" width="81" height="64"/><rect x="210" y="216" width="81" height="64"/><rect x="297" y="216" width="81" height="64"/><rect x="384" y="216" width="81" height="64"/><rect x="471" y="216" width="78" height="64"/></g>
+  <rect x="37" y="217" width="79" height="62" fill="#f5f5f5"/><rect x="124" y="217" width="79" height="62" fill="#c8c8c8"/><rect x="211" y="217" width="79" height="62" fill="#969696"/><rect x="298" y="217" width="79" height="62" fill="#666666"/><rect x="385" y="217" width="79" height="62" fill="#333333"/><rect x="472" y="217" width="76" height="62" fill="#111111"/>
+  <g class="small"><text x="42" y="272">245</text><text x="129" y="272">200</text><text x="216" y="272">150</text><text fill="white" x="303" y="272">102</text><text fill="white" x="390" y="272">51</text><text fill="white" x="477" y="272">17</text></g>
+
+  <text class="label" x="36" y="314">Mixed-color patches</text>
+  <g class="rule"><rect x="36" y="323" width="120" height="86"/><rect x="167" y="323" width="120" height="86"/><rect x="298" y="323" width="120" height="86"/><rect x="429" y="323" width="120" height="86"/></g>
+  <rect x="37" y="324" width="118" height="84" fill="#ed2424"/><rect x="168" y="324" width="118" height="84" fill="#20b94b"/><rect x="299" y="324" width="118" height="84" fill="#245eea"/><rect x="430" y="324" width="118" height="84" fill="#ff7f12"/>
+  <text class="label" x="43" y="344">Red</text><text class="label" x="174" y="344">Green</text><text class="label white" x="305" y="344">Blue</text><text class="label" x="436" y="344">Orange</text>
+  <g class="rule"><rect x="36" y="421" width="120" height="86"/><rect x="167" y="421" width="120" height="86"/><rect x="298" y="421" width="120" height="86"/><rect x="429" y="421" width="120" height="86"/></g>
+  <rect x="37" y="422" width="118" height="84" fill="#8224c8"/><rect x="168" y="422" width="118" height="84" fill="#00aeb0"/><rect x="299" y="422" width="118" height="84" fill="#a06a32"/><rect x="430" y="422" width="118" height="84" fill="#d9d9d9"/>
+  <text class="label white" x="43" y="442">Purple</text><text class="label" x="174" y="442">Teal</text><text class="label" x="305" y="442">Brown</text><text class="label" x="436" y="442">Near neutral</text>
+
+  <text class="label" x="36" y="545">Fine lines and text</text>
+  <g stroke="#000" fill="none">
+    <path d="M36 556H549 M36 560H549 M36 565H549 M36 571H549" stroke-width=".25"/>
+    <path d="M36 580H549 M36 587H549 M36 596H549" stroke-width=".5"/>
+    <path d="M36 608H549 M36 624H549" stroke-width="1"/>
+    <path d="M42 640V716 M46 640V716 M51 640V716 M58 640V716" stroke-width=".25"/>
+    <path d="M70 640V716 M78 640V716 M90 640V716" stroke-width=".5"/>
+    <path d="M110 640V716 M134 640V716 M166 640V716" stroke-width="1"/>
+  </g>
+  <text class="small" x="210" y="650">6 pt: Dell C1765nfw clean-room HBPL review</text>
+  <text class="small" x="210" y="666">8 pt: ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789</text>
+  <text class="label" x="210" y="686">10 pt: fine text and line registration</text>
+  <text class="small" x="36" y="778">Expected appearance: labeled CMYK, gray, and mixed-color patches; thin black horizontal/vertical line groups; black text.</text>
+</svg>

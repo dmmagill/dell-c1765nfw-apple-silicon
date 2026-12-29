@@ -1,0 +1,16 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: MIT
+// Offline audit of the exact-grid job's TonerMode path and q0 curve decision.
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
+
+const grid="/var/folders/mw/r3__zqkd2w516y9r8mwnb19h0000gn/T/dell-lut-grid-study-kWEH1I";
+const libPath="/Library/Printers/Dell/lib/dlthm1zcl.dylib",out=process.argv[2]||"/private/tmp/dell-exact-grid-tonermode-curve-audit.json";
+const info=0xa4310,bases=[0xa36e0,0xa3920,0xa3b60,0xa3df0],samples=[148,119,64,199],masks=[0x80,0xc1,0x60,0x30,0x18,0x0c,0x06,0x03];
+const sha=b=>createHash("sha256").update(b).digest("hex");
+const report=JSON.parse(readFileSync(`${grid}/report.json`)),node=report.allGrid.run.patches.find(p=>p.r===0&&p.g===0&&p.b===1);
+if(!node||report.allGrid.run.options.TonerMode!=="False")throw Error("not the retained RGB 0/0/16 TonerMode=False run");
+const lib=readFileSync(libPath),x=node.x,y=node.y;
+const planes=[0,1,2,3].map(q=>{const w=lib.readUInt32LE(info+12*q),h=lib.readUInt32LE(info+12*q+4),row=y%h,col=(Math.floor(y/h)+3*x)%w,at=bases[q]+row*w+col,thresholds=[lib[at],lib[at+1],lib[at+2]],pair=[masks[2*(x%4)],masks[2*(x%4)+1]];const code=samples[q]<thresholds[0]?0:samples[q]>=thresholds[2]?(pair[0]|pair[1]):samples[q]>=thresholds[1]?pair[0]:pair[1];return {numericSegment:q,sampleBeforeCurve:samples[q],curveEnabled:false,sampleAfterCurve:samples[q],table:{base:`0x${bases[q].toString(16)}`,row,column:col,thresholds},maskPair:pair.map(v=>`0x${v.toString(16).padStart(2,"0")}`),comparison:samples[q]<thresholds[0]?"below":samples[q]>=thresholds[2]?"at-or-above-high":samples[q]>=thresholds[1]?"at-or-above-mid":"between-low-mid",packedCode:`0x${code.toString(16).padStart(2,"0")}`,q0SetsBit08:q===0?(code&0x08)!==0:null}});
+const result={scope:"offline exact-grid TonerMode/curve audit; production and ARM64 unchanged",provenance:{raster:report.allGrid.raster,prn:{path:report.allGrid.run.prn,sha256:report.allGrid.run.prnSha256},options:report.allGrid.run.options,selectedSource:{x,y,rgb:node.rgb}},tonerModeTrace:{ppd:"TonerMode=False",filter:"dlthm1z compares choice to True; False stores _TonerMode=0 and passes ESI=0 to each UpdateScreenTonerTRC call",library:"UpdateScreenTonerTRC 0x35769..0x35790 writes S+0x08=1 only when ESI==1; False skips that store",screenState:"StartScreen calloc initializes S+0x08=0; offline cupsfilter path uses NULL status/TRC argument, so no custom screen-buffer remapping is installed",callback:"ScreenBit2ShiftCMYK 0x395bf..0x39609 skips TONERSAVECURVE when S+0x08==0"},planes,reconciliation:{q0Byte67Bit08:"q0 after-curve sample remains 148; it is below threshold 225 and produces code 0, so cannot set 0x08",decodedCallbackByte:"payload plane 2 reconstructs segment-0 byte 67 as 0x2f, whose 0x08 bit is set",conclusion:"The curve branch is proven disabled for this exact job; curve processing cannot reconcile the q0 mismatch. The missing boundary remains actual q0 input/state/decision before the packed callback write."}};
+writeFileSync(out,JSON.stringify(result,null,2)+"\n");console.log(JSON.stringify({out,options:result.provenance.options,afterCurve:planes.map(x=>x.sampleAfterCurve),q0:planes[0],reconciliation:result.reconciliation}));

@@ -1,0 +1,50 @@
+%!PS-Adobe-3.0
+%%Title: Dell C1765nfw offline color diagnostic
+%%Pages: 1
+%%BoundingBox: 0 0 595 842
+%%EndComments
+<< /PageSize [595 842] >> setpagedevice
+/rect { % x y width height r g b
+  /b exch def /g exch def /r exch def /h exch def /w exch def /y exch def /x exch def
+  gsave r g b setrgbcolor x y w h rectfill grestore
+  0 setgray .6 setlinewidth x y w h rectstroke
+} bind def
+/label { % x y size string
+  /s exch def /z exch def /y exch def /x exch def
+  /Helvetica findfont z scalefont setfont x y moveto s show
+} bind def
+/whiteLabel { 1 setgray label 0 setgray } bind def
+/line { % x1 y1 x2 y2 width
+  /w exch def /y2 exch def /x2 exch def /y1 exch def /x1 exch def
+  w setlinewidth newpath x1 y1 moveto x2 y2 lineto stroke
+} bind def
+
+0 setgray 36 810 17 (Dell C1765nfw color diagnostic - offline review) label
+36 795 7 (CMYK primaries, neutral grays, mixed RGB patches, and fine-line/text detail) label
+36 768 10 (CMYK patches) label
+36 680 120 86 0 .81 .91 rect 167 680 120 86 .90 0 .72 rect 298 680 120 86 1 .94 0 rect 429 680 120 86 0 0 0 rect
+43 746 10 (Cyan) label 174 746 10 (Magenta) label 305 746 10 (Yellow) label 436 746 10 (Black) whiteLabel
+
+36 647 10 (Neutral gray patches) label
+36 584 81 60 .96 .96 .96 rect 123 584 81 60 .78 .78 .78 rect 210 584 81 60 .59 .59 .59 rect 297 584 81 60 .40 .40 .40 rect 384 584 81 60 .20 .20 .20 rect 471 584 78 60 .07 .07 .07 rect
+42 591 7 (245) label 129 591 7 (200) label 216 591 7 (150) label 303 591 7 (102) whiteLabel 390 591 7 (51) whiteLabel 477 591 7 (17) whiteLabel
+
+36 550 10 (Mixed-color patches) label
+36 462 120 86 .93 .14 .14 rect 167 462 120 86 .13 .73 .29 rect 298 462 120 86 .14 .37 .92 rect 429 462 120 86 1 .50 .07 rect
+43 528 10 (Red) label 174 528 10 (Green) label 305 528 10 (Blue) whiteLabel 436 528 10 (Orange) label
+36 364 120 86 .51 .14 .78 rect 167 364 120 86 0 .68 .69 rect 298 364 120 86 .63 .42 .20 rect 429 364 120 86 .85 .85 .85 rect
+43 430 10 (Purple) whiteLabel 174 430 10 (Teal) label 305 430 10 (Brown) label 436 430 10 (Near neutral) label
+
+36 330 10 (Fine lines and text) label
+36 318 549 318 .25 line 36 314 549 314 .25 line 36 309 549 309 .25 line 36 303 549 303 .25 line
+36 294 549 294 .5 line 36 287 549 287 .5 line 36 278 549 278 .5 line
+36 265 549 265 1 line 36 249 549 249 1 line
+42 175 42 251 .25 line 46 175 46 251 .25 line 51 175 51 251 .25 line 58 175 58 251 .25 line
+70 175 70 251 .5 line 78 175 78 251 .5 line 90 175 90 251 .5 line
+110 175 110 251 1 line 134 175 134 251 1 line 166 175 166 251 1 line
+210 241 6 (6 pt: Dell C1765nfw clean-room HBPL review) label
+210 223 8 (8 pt: ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789) label
+210 201 10 (10 pt: fine text and line registration) label
+36 54 7 (Expected appearance: labeled CMYK, gray, and mixed-color patches; thin black line groups; black text.) label
+showpage
+%%EOF

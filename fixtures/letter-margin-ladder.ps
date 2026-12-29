@@ -1,0 +1,20 @@
+%!PS-Adobe-3.0
+%%BoundingBox: 0 0 612 792
+%%Title: Letter margin ladder — offline diagnostic
+<< /PageSize [612 792] >> setpagedevice
+
+% Draw and label a frame inset by the supplied number of PostScript points.
+/mark {
+  /d exch def
+  0 setgray 0.6 setlinewidth
+  d d moveto 612 d sub d lineto
+  612 d sub d moveto 612 d sub 792 d sub lineto
+  612 d sub 792 d sub moveto d 792 d sub lineto
+  d 792 d sub moveto d d lineto stroke
+  /Helvetica findfont 7 scalefont setfont
+  d 3 add d 3 add moveto d 10 string cvs show
+  d 3 add 792 d sub 10 sub moveto d 10 string cvs show
+} bind def
+
+18 mark 24 mark 30 mark 36 mark 42 mark 48 mark
+showpage

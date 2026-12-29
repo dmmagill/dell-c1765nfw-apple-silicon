@@ -1,0 +1,14 @@
+{
+  "name": "color-laser-setup",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Apple Silicon Dell c1765nfw print settings utility",
+  "scripts": {
+    "compile": "CLANG_MODULE_CACHE_PATH=/private/tmp/color-laser-clang-cache SWIFTPM_MODULECACHE_OVERRIDE=/private/tmp/color-laser-swiftpm-cache swift build --disable-sandbox",
+    "build": "npm run compile",
+    "start": ".build/debug/color-laser-setup",
+    "package:printer": "zsh scripts/package-printer-local.zsh",
+    "package:scanner": "zsh scripts/package-scanner-local.zsh",
+    "package:macos:historical": "./scripts/package-macos.sh"
+  }
+}

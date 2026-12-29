@@ -1,0 +1,33 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: MIT
+// Offline Letter-only RGB replay. It derives all geometry from its retained
+// raster, decoded planes, and accepted callback records; it emits no JBIG/HBPL.
+import { createHash } from "node:crypto";
+import { closeSync, mkdirSync, openSync, readFileSync, readSync, writeFileSync } from "node:fs";
+import { convertRecord6Profile } from "./replay-rgb-four-slice.mjs";
+
+const [rasterPath, recordsPath, planeDir, outputDir] = process.argv.slice(2);
+if (![rasterPath, recordsPath, planeDir, outputDir].every(Boolean)) throw Error("usage: replay-rgb-letter-screen.mjs LETTER.ras LETTER.records decoded-plane-dir output-dir");
+const sha = b => createHash("sha256").update(b).digest("hex");
+const raster = readFileSync(rasterPath), HEADER = 1800;
+const input = { width: raster.readUInt32LE(0x178), height: raster.readUInt32LE(0x17c), bitsPerColor: raster.readUInt32LE(0x184), bitsPerPixel: raster.readUInt32LE(0x188), bytesPerLine: raster.readUInt32LE(0x18c) };
+if (input.width !== 4911 || input.height !== 6411 || input.bitsPerColor !== 8 || input.bitsPerPixel !== 24 || input.bytesPerLine !== input.width * 3 || raster.length !== HEADER + input.height * input.bytesPerLine) throw Error(`fail closed: unexpected Letter raster ${JSON.stringify(input)}`);
+function p4(path) { const b = readFileSync(path); let at = 0; const token = () => { while (b[at] <= 32) at++; const s = at; while (b[at] > 32) at++; return b.subarray(s, at).toString(); }; if (token() !== "P4") throw Error(`bad PBM ${path}`); const width = +token(), height = +token(); if (b[at] > 32 || width !== 10240 || height !== input.height) throw Error(`fail closed PBM geometry ${path}`); const pixels = b.subarray(at + 1), bpl = width >> 3; if (pixels.length !== bpl * height) throw Error(`bad PBM length ${path}`); return { pixels, width, height, bpl }; }
+const actual = [0,1,2,3].map(p => p4(`${planeDir}/plane${p}.pbm`));
+const output = { width: actual[0].width, height: actual[0].height, bytesPerLine: actual[0].bpl };
+const LINE = output.width >> 1, RECORD = 72 + 4 * LINE + 4 * output.bytesPerLine, MAGIC = 0x50524d43, routing = [2,1,0,3];
+if (LINE !== 5120 || output.bytesPerLine !== 1280) throw Error("fail closed: Letter callback/output allocation differs from captured mode");
+const library = readFileSync("/Library/Printers/Dell/lib/dlthm1zcl.dylib"), bases = [0xa36e0,0xa3920,0xa3b60,0xa3df0], info = 0xa4310;
+const predicted = Array.from({ length: 4 }, () => Buffer.alloc(output.height * output.bytesPerLine)), record = Buffer.alloc(RECORD), rows = new Set();
+const code = (value, t, a, b) => value < t[0] ? 0 : value >= t[2] ? ((a + b) & 255) : value >= t[1] ? a : b;
+let recordCount = 0, mapping = null, padding = null;
+const fd = openSync(recordsPath, "r");
+try { for (;;) { const got = readSync(fd, record, 0, RECORD, null); if (!got) break; if (got !== RECORD || record.readUInt32LE(0) !== MAGIC) throw Error(`bad callback record ${recordCount}`); const source = record.readUInt32LE(4), call = record.readUInt32LE(8), counter = record.readUInt32LE(12), increment = record.readUInt32LE(16), curve = record.readUInt32LE(20), lineBytes = record.readUInt32LE(24), y = call * 4 + source; if (source > 3 || y >= output.height || rows.has(y) || counter !== y || increment !== 4 || curve !== 0 || lineBytes !== LINE) throw Error(`fail closed callback state record=${recordCount} source=${source} call=${call}`); rows.add(y); mapping ??= { formula: "row = 4 * callback-call + source", counter: "counter == row", increment }; const dims = Array.from({ length: 12 }, (_, i) => record.readInt16LE(28 + 2 * i)), masks = record.subarray(52,60), lanes = Array.from({ length: 4 }, () => Buffer.alloc(LINE)); for (let x = 0; x < LINE; x++) { const rgb = x < input.width ? [raster[HEADER + y * input.bytesPerLine + 3*x], raster[HEADER + y * input.bytesPerLine + 3*x + 1], raster[HEADER + y * input.bytesPerLine + 3*x + 2]] : [255,255,255]; const converted = convertRecord6Profile(rgb, 1); for (let q = 0; q < 4; q++) lanes[q][x] = converted.output[q]; } padding ??= { callbackSamples: LINE, rasterSamples: input.width, trailingSamples: LINE - input.width, values: [255,255,255], converterResult: Array.from(convertRecord6Profile([255,255,255], 1).output) };
+for (let q = 0; q < 4; q++) { const width = dims[2*q], height = dims[2*q+1], multiplier = dims[8+q]; if (width <= 2 || height <= 0) throw Error(`bad screen table q${q}`); const table = library.subarray(bases[q], bases[q] + width * height); if (table.length !== width * height) throw Error(`table bounds q${q}`); const rowBase = (counter % height) * width, base = ((Math.trunc(counter / height) * multiplier) % width + width) % width, dest = predicted[routing[q]].subarray(y * output.bytesPerLine, (y+1) * output.bytesPerLine); for (let x = 0; x < LINE; x++) { const at = rowBase + (base + 3*x) % width, pair = 2*(x & 3); dest[x >> 2] = (dest[x >> 2] + code(lanes[q][x], [table[at],table[at+1],table[at+2]], masks[pair], masks[pair+1])) & 255; } }
+recordCount++; } } finally { closeSync(fd); }
+if (recordCount !== input.height || rows.size !== input.height) throw Error(`fail closed: records=${recordCount} rows=${rows.size} expected=${input.height}`);
+const planes = predicted.map((bytes, p) => { let mismatchingBytes = 0, firstMismatch = null; for (let i=0;i<bytes.length;i++) if (bytes[i] !== actual[p].pixels[i]) { mismatchingBytes++; if (!firstMismatch) firstMismatch = { row: Math.floor(i/output.bytesPerLine), byte: i%output.bytesPerLine, expected: actual[p].pixels[i], observed: bytes[i] }; } return { plane:p, bytes:bytes.length, predictedSha256:sha(bytes), referenceSha256:sha(actual[p].pixels), mismatchingBytes, firstMismatch }; });
+if (planes.some(p => p.mismatchingBytes)) throw Error(`Letter mismatch ${JSON.stringify(planes.find(p => p.mismatchingBytes))}`);
+mkdirSync(outputDir,{recursive:true}); for (let p=0;p<4;p++) writeFileSync(`${outputDir}/numeric-payload-${p}.p4`, Buffer.concat([Buffer.from(`P4\n${output.width} ${output.height}\n`),predicted[p]]));
+const report = { scope:"offline Letter RGB replay; no JBIG/HBPL/package/queue/printer", profile:"RGB/Letter/600dpi/Standard/Auto/TonerMode=False; observed status&3==1 only", input, output, callbackRecords:{path:recordsPath,sha256:sha(readFileSync(recordsPath)),recordBytes:RECORD,records:recordCount,rowMapping:mapping}, padding, screenIndexing:"row=(counter mod tableHeight); base=(floor(counter/tableHeight)*captured multiplier) mod tableWidth; index=row*tableWidth+(base+3*sample) mod tableWidth", planes, exact:true };
+writeFileSync(`${outputDir}/report.json`,JSON.stringify(report,null,2)+"\n"); console.log(JSON.stringify({exact:true,planes,outputDir}));

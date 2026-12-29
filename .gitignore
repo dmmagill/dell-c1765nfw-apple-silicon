@@ -1,0 +1,25 @@
+.DS_Store
+.build/
+target/
+dist/
+evidence/
+*.pkg
+*.pkg.sha256
+*.prn
+*.pbm
+*.jbg
+*.ras
+*.pcap
+*.log
+*.dSYM/
+**/xcuserdata/
+
+# Locally supplied original vendor resources; never commit.
+Originals/
+Assets/Dell-C1765-Experimental-Support/*.bin
+Assets/*.icns
+*.dmg
+*.pcapng
+*.tiff
+*.pdf
+*.zip
